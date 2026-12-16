@@ -1,0 +1,26 @@
+__pycache__/
+.pytest_cache/
+.DS_Store
+streamlit.log
+*.bak
+*.tmp
+
+# Secrets and local tool state
+.streamlit/secrets.toml
+.gstack/
+.claude/
+
+# The last FPL manager ID pasted into the app: per machine, not shared.
+data/team_id.txt
+
+# Rebuilt by scripts/update.py on every run: this season's matches, the
+# fitted models and the table the app reads.
+data/matches_2026_27.parquet
+data/projections.*
+data/draws.npz
+models/*.joblib
+
+# Per machine: the table served at each deadline (for scoring later) and the
+# update's note about missing data.
+data/projected/
+data/.data-quality-warning

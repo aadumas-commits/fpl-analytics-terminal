@@ -1,0 +1,54 @@
+#!/bin/zsh
+# Update the projections, then open FPL Analytics Terminal in the browser.
+# Safe to run again: if the app is already running, it picks up the new numbers.
+#   fpl          update + start (if needed) + open the browser
+#   fpl --refit  the same, but refit the model even if no gameweek has finished
+#   fpl stop     stop the server
+#   fpl log      follow the server log
+#   fpl -        start without opening the browser
+#
+# Link it onto your PATH to run it from anywhere:
+#   ln -s "$PWD/scripts/fpl" ~/.local/bin/fpl
+
+APP_DIR="${0:A:h:h}"     # the repository: this script's folder's parent, links resolved
+PORT=${FPL_PORT:-8501}
+URL="http://localhost:$PORT"
+LOG="$APP_DIR/streamlit.log"
+NAME="FPL Analytics Terminal"
+
+case "$1" in
+  stop)
+    pid=$(lsof -ti:$PORT -sTCP:LISTEN 2>/dev/null)
+    if [[ -n "$pid" ]]; then kill ${=pid} && echo "$NAME stopped (pid $pid)"; else echo "$NAME is not running"; fi
+    exit 0
+    ;;
+  log)
+    exec tail -f "$LOG"
+    ;;
+esac
+
+cd "$APP_DIR" || { echo "fpl: $APP_DIR not found" >&2; exit 1 }
+
+echo "Updating projections..."
+python3 scripts/update.py ${1:#-} || echo "fpl: update failed, showing the last projections" >&2
+
+if lsof -ti:$PORT -sTCP:LISTEN >/dev/null 2>&1; then
+  echo "$NAME already running -> $URL"
+else
+  echo "Starting $NAME..."
+  nohup streamlit run app.py --server.headless true --server.port $PORT >> "$LOG" 2>&1 &
+  for i in {1..40}; do
+    [[ "$(curl -s -o /dev/null -w '%{http_code}' $URL 2>/dev/null)" == "200" ]] && break
+    sleep 0.5
+  done
+  if ! lsof -ti:$PORT -sTCP:LISTEN >/dev/null 2>&1; then
+    echo "fpl: server failed to start. Last log lines:" >&2
+    tail -20 "$LOG" >&2
+    exit 1
+  fi
+  echo "$NAME up -> $URL"
+fi
+
+if [[ "$1" != "-" ]]; then
+  if command -v open >/dev/null; then open "$URL"; else xdg-open "$URL" 2>/dev/null || echo "Open $URL"; fi
+fi

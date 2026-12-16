@@ -1,0 +1,86 @@
+# Streamlit owns the header chrome, the widget accents and the dataframe
+# canvas. None of those are reachable from the CSS block in app.py, so the
+# palette has to live here or the app renders half-themed: a white data grid and
+# red sliders on a black background. Colours below are the single source of
+# truth; app.py only refines what HTML/CSS can actually reach.
+
+[server]
+# Serves ./static so the fonts below load from disk, not a CDN.
+enableStaticServing = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "dark"
+
+# Terminal palette. Black ground, FPL green for structure and headers, cyan
+# for anything you can click, red for negatives. Green is the load-bearing
+# colour: it marks what the app is telling you, cyan marks what you can do
+# to it.
+backgroundColor          = "#000000"
+secondaryBackgroundColor = "#0E0E10"
+textColor                = "#E8E8E8"
+primaryColor             = "#00FF87"
+borderColor              = "#2A2B2E"
+linkColor                = "#00A8E8"
+linkUnderline            = false
+
+# The data grid is a <canvas>: these three are the only handles on it.
+dataframeHeaderBackgroundColor = "#16171A"
+dataframeBorderColor           = "#2A2B2E"
+codeBackgroundColor            = "#0E0E10"
+
+# Mono everywhere, prose included. A terminal has one font.
+font        = "JetBrainsMono, ui-monospace, monospace"
+headingFont = "JetBrainsMono, ui-monospace, monospace"
+codeFont    = "JetBrainsMono, ui-monospace, monospace"
+
+# 14px and square corners: density over comfort, which is the whole idea.
+baseFontSize      = 14
+baseRadius        = "none"
+buttonRadius      = "none"
+showWidgetBorder  = true
+showSidebarBorder = true
+
+# Brand green first, then hues that stay separable on pure black.
+chartCategoricalColors = ["#00FF87", "#00A8E8", "#B07CE8", "#7FB2E8", "#FF4136", "#9A9A9A"]
+# Sequential ramps must be exactly 10 stops or Streamlit discards the list and
+# silently falls back to its own light-mode default.
+chartSequentialColors  = ["#00281A", "#003824", "#00482F", "#00593A", "#006A45",
+                          "#007C51", "#00915E", "#00AC6F", "#00D07E", "#00FF87"]
+
+[theme.sidebar]
+backgroundColor          = "#000000"
+secondaryBackgroundColor = "#0E0E10"
+borderColor              = "#2A2B2E"
+primaryColor             = "#00FF87"
+textColor                = "#E8E8E8"
+
+[[theme.fontFaces]]
+family = "JetBrainsMono"
+url = "app/static/JetBrainsMono-latin-ext.woff2"
+weight = "400 700"
+style = "normal"
+unicodeRange = "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+
+[[theme.fontFaces]]
+family = "JetBrainsMono"
+url = "app/static/JetBrainsMono-latin.woff2"
+weight = "400 700"
+style = "normal"
+unicodeRange = "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/Inter-latin-ext.woff2"
+weight = "400 700"
+style = "normal"
+unicodeRange = "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/Inter-latin.woff2"
+weight = "400 700"
+style = "normal"
+unicodeRange = "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
